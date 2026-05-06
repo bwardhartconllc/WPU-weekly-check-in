@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Weekly Crew Check-In</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --orange: #E8500A;
+    --orange-light: #FFF0E8;
+    --orange-mid: #F4784A;
+    --dark: #1A1612;
+    --mid: #6B5E54;
+    --light: #F5F1EE;
+    --border: #E2D9D3;
+    --white: #FFFFFF;
+    --success: #1A6B3A;
+    --success-bg: #E8F5ED;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+  .top-bar {
+    background: var(--dark);
+    padding: 1.25rem 1.25rem 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .top-bar-inner { max-width: 480px; margin: 0 auto; }
+  .top-bar .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange-mid);
+    margin-bottom: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+  .top-bar h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.2;
+  }
+  .week-label {
+    font-size: 12px;
+    color: #9B8E88;
+    margin-top: 3px;
+    font-family: 'DM Mono', monospace;
+  }
+  .container { max-width: 480px; margin: 0 auto; padding: 1.25rem; }
+
+  .section {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mid);
+    margin-bottom: 14px;
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .section-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dark);
+    margin-bottom: 6px;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    background: var(--light);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    resize: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--orange);
+    background: var(--white);
+  }
+  .field textarea { line-height: 1.6; }
+
+  .photo-area {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--light);
+    margin-bottom: 10px;
+  }
+  .photo-area:active { background: var(--orange-light); border-color: var(--orange); }
+  .photo-area .icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+  }
+  .photo-area p { font-size: 14px; font-weight: 500; color: var(--dark); }
+  .photo-area small { font-size: 12px; color: var(--mid); }
+  .photo-count {
+    font-size: 12px;
+    color: var(--mid);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 10px;
+  }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .photo-thumb {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--light);
+  }
+  .photo-thumb img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-thumb input {
+    width: 100%;
+    font-size: 11px;
+    padding: 5px 7px;
+    border: none;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+  }
+  .photo-thumb input:focus { outline: none; background: var(--orange-light); }
+  .remove-btn {
+    position: absolute;
+    top: 5px; right: 5px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    border: none;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--orange);
+    color: var(--white);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 0.5rem;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .submit-btn:active { opacity: 0.85; transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.4; }
+
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 3rem 1.5rem;
+  }
+  .success-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--success-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    font-size: 34px;
+  }
+  .success-screen h2 { font-size: 22px; font-weight: 600; color: var(--dark); margin-bottom: 8px; }
+  .success-screen p { font-size: 15px; color: var(--mid); line-height: 1.6; }
+
+  .required { color: var(--orange); }
+  .hint { font-size: 12px; color: var(--mid); margin-top: 4px; }
+  .error-msg { font-size: 13px; color: #C0392B; margin-top: 10px; display: none; }
+  .error-msg.show { display: block; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .section { animation: fadeUp 0.3s ease both; }
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="eyebrow">Weekly check-in</div>
+    <h1>How'd the week go?</h1>
+    <div class="week-label" id="weekLabel"></div>
+  </div>
+</div>
+
+<div class="container" id="formContainer">
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span> Your info</div>
+    <div class="field">
+      <label>Your name <span class="required">*</span></label>
+      <input type="text" id="name" placeholder="e.g. Mike Torres" autocomplete="name" />
+    </div>
+    <div class="field">
+      <label>Project</label>
+      <input type="text" id="project" placeholder="e.g. Riverside Office Build" />
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span> Completed this week</div>
+    <div class="field">
+      <textarea id="completed" rows="4" placeholder="What did you and your crew get done this week? Don't worry about formatting — just tell us what happened."></textarea>
+      <div class="hint">Be as brief or detailed as you like.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span> Planned for next week</div>
+    <div class="field">
+      <textarea id="planned" rows="3" placeholder="What are you planning to tackle next week?"></textarea>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title"><span class="dot"></span> Photos of completed work</div>
+    <div class="photo-count" id="photoCount">0 / 5 photos added</div>
+    <div class="photo-area" onclick="document.getElementById('photoInput').click()" id="photoArea">
+      <div class="icon">📷</div>
+      <p>Tap to add photos</p>
+      <small>3–5 photos of completed work</small>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" multiple capture="environment" style="display:none" onchange="handlePhotos(event)" />
+    <div class="photo-grid" id="photoGrid"></div>
+  </div>
+
+  <div class="error-msg" id="errorMsg">Please fill in your name and at least what you completed this week.</div>
+  <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+    Submit check-in ✓
+  </button>
+</div>
+
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">✅</div>
+  <h2>Check-in submitted!</h2>
+  <p>Thanks — your update has been sent to the project manager. See you next week.</p>
+</div>
+
+<script>
+  const now = new Date();
+  const opts = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+  document.getElementById('weekLabel').textContent = 'Week ending ' + now.toLocaleDateString('en-US', opts);
+
+  let photos = [];
+
+  function handlePhotos(e) {
+    const files = Array.from(e.target.files);
+    const remaining = 5 - photos.length;
+    files.slice(0, remaining).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        photos.push({ src: ev.target.result, caption: '' });
+        renderPhotos();
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  }
+
+  function renderPhotos() {
+    const grid = document.getElementById('photoGrid');
+    const count = document.getElementById('photoCount');
+    const area = document.getElementById('photoArea');
+    count.textContent = `${photos.length} / 5 photos added`;
+    area.style.display = photos.length >= 5 ? 'none' : 'flex';
+    area.style.flexDirection = 'column';
+    area.style.alignItems = 'center';
+    grid.innerHTML = photos.map((p, i) => `
+      <div class="photo-thumb">
+        <img src="${p.src}" alt="Photo ${i+1}" />
+        <button class="remove-btn" onclick="removePhoto(${i})">×</button>
+        <input type="text" placeholder="Caption..." value="${p.caption}" oninput="photos[${i}].caption=this.value" />
+      </div>`).join('');
+  }
+
+  function removePhoto(i) {
+    photos.splice(i, 1);
+    renderPhotos();
+  }
+
+  function submitForm() {
+    const name = document.getElementById('name').value.trim();
+    const completed = document.getElementById('completed').value.trim();
+    const err = document.getElementById('errorMsg');
+
+    if (!name || !completed) {
+      err.classList.add('show');
+      return;
+    }
+    err.classList.remove('show');
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Submitting...';
+
+    setTimeout(() => {
+      document.getElementById('formContainer').style.display = 'none';
+      const s = document.getElementById('successScreen');
+      s.style.display = 'block';
+      s.style.animation = 'fadeUp 0.4s ease both';
+    }, 900);
+  }
+</script>
+</body>
+</html>
